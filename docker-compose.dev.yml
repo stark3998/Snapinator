@@ -1,0 +1,55 @@
+services:
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      ENVIRONMENT: development
+      B2C_TENANT_NAME: ${B2C_TENANT_NAME:-snapinatorb2c}
+      B2C_CLIENT_ID: ${B2C_CLIENT_ID:-dev-client-id}
+      B2C_USER_FLOW: B2C_1_signupsignin
+      COSMOS_ENDPOINT: https://cosmos-emulator:8081
+      COSMOS_DATABASE: snapinator
+      BLOB_ACCOUNT_URL: http://azurite:10000/devstoreaccount1
+      REDIS_URL: redis://redis:6379
+      NOTIFICATION_HUB_NAME: ""
+      NOTIFICATION_HUB_CONNECTION_STRING: ""
+      # Cosmos emulator self-signed cert — disable TLS verification for dev only
+      AZURE_COSMOS_DISABLE_SSL_VERIFICATION: "true"
+    depends_on:
+      - redis
+      - cosmos-emulator
+      - azurite
+    volumes:
+      - ./api/app:/app/app  # hot reload via uvicorn --reload (add --reload to CMD for dev)
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --save "" --loglevel warning
+
+  cosmos-emulator:
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest
+    ports:
+      - "8081:8081"
+      - "10251-10254:10251-10254"
+    environment:
+      AZURE_COSMOS_EMULATOR_PARTITION_COUNT: 10
+      AZURE_COSMOS_EMULATOR_ENABLE_DATA_PERSISTENCE: "false"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-k", "https://localhost:8081/_explorer/emulator.pem"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --loose

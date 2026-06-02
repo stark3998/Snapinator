@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.egg-info/
+dist/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# iOS / Xcode
+*.xcuserstate
+xcuserdata/
+.DS_Store
+*.ipa
+*.dSYM.zip
+*.dSYM
+DerivedData/
+ios/Snapinator.xcodeproj/project.xcworkspace/
+ios/Snapinator.xcodeproj/xcuserdata/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars        # protect secrets — use .tfvars.example instead
+.terraform.lock.hcl
+
+# Secrets / credentials
+*.pem
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+*.xcconfig      # contains secrets — committed separately per developer
+
+# Coverage
+coverage.xml
+.coverage
+htmlcov/
+
+# IDE
+.vscode/settings.json
+.idea/
+*.swp
